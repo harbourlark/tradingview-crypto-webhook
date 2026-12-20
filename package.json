@@ -1,0 +1,71 @@
+{
+  "name": "tradingview-crypto-webhook",
+  "version": "0.1.0",
+  "description": "Self-hosted TypeScript webhook server that routes TradingView alert JSON payloads to 10 major crypto exchanges (Hyperliquid, Binance, Bybit, OKX, Bitget, KuCoin, Gate.io, Coinbase, Kraken, HTX).",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "tradingview-crypto-webhook": "./dist/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js"
+  },
+  "keywords": [
+    "tradingview",
+    "webhook",
+    "crypto",
+    "hyperliquid",
+    "binance",
+    "bybit",
+    "okx",
+    "bitget",
+    "kucoin",
+    "gateio",
+    "coinbase",
+    "kraken",
+    "htx",
+    "typescript",
+    "nodejs",
+    "trading-bot"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@siebly/hyperliquid-api": "^1.0.5",
+    "binance": "^3.7.0",
+    "bybit-api": "^4.9.0",
+    "okx-api": "^3.2.11",
+    "bitget-api": "^3.3.0",
+    "kucoin-api": "^2.7.0",
+    "gateio-api": "^1.7.0",
+    "coinbase-api": "^1.4.0",
+    "@siebly/kraken-api": "^1.2.0",
+    "@siebly/htx-api": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/harbourlark/tradingview-crypto-webhook.git"
+  },
+  "homepage": "https://github.com/harbourlark/tradingview-crypto-webhook#readme",
+  "bugs": {
+    "url": "https://github.com/harbourlark/tradingview-crypto-webhook/issues"
+  }
+}
