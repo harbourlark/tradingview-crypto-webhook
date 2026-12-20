@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadConfig } from "./config.js";
 import { createWebhookServer } from "./server.js";
 
@@ -17,6 +19,15 @@ export type {
   OrderType,
   WebhookOrderRequest,
 } from "./types.js";
+
+function isMainModule(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1]));
+  } catch {
+    return false;
+  }
+}
 
 function main(): void {
   const config = loadConfig();
@@ -36,9 +47,6 @@ function main(): void {
   process.on("SIGTERM", shutdown);
 }
 
-const isEntry =
-  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
-
-if (isEntry) {
+if (isMainModule()) {
   main();
 }

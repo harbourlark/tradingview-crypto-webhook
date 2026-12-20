@@ -1,0 +1,25 @@
+//@version=6
+indicator("Siebly Multi-Exchange Webhook Alert Helper", overlay = true)
+
+// Configure your target exchange and symbol format to match tradingview-crypto-webhook:
+// hyperliquid: BTC | binance: BTCUSDT | bybit: BTCUSDT | okx: BTC-USDT | bitget: BTCUSDT
+// kucoin: BTC-USDT | gate: BTC_USDT | coinbase: BTC-USD | kraken: XBTUSD | htx: btcusdt
+exchangeId = input.string("hyperliquid", "Exchange", options = ["hyperliquid", "binance", "bybit", "okx", "bitget", "kucoin", "gate", "coinbase", "kraken", "htx"])
+symbolInput = input.string("BTC", "Exchange Symbol")
+orderSize = input.string("0.01", "Order Size")
+orderType = input.string("market", "Order Type", options = ["market", "limit"])
+webhookSecret = input.string("replace-with-your-secret", "Webhook Secret")
+
+buildPayload(string side, string priceStr) =>
+    pricePart = orderType == "limit" ? ',"price":"' + priceStr + '"' : ""
+    '{"secret":"' + webhookSecret + '","exchange":"' + exchangeId + '","symbol":"' + symbolInput + '","side":"' + side + '","type":"' + orderType + '","size":"' + orderSize + '"' + pricePart + '}'
+
+// Replace these placeholder conditions with your own indicator or strategy signals.
+longTrigger = ta.crossover(ta.ema(close, 9), ta.ema(close, 21))
+shortTrigger = ta.crossunder(ta.ema(close, 9), ta.ema(close, 21))
+
+if longTrigger
+    alert(buildPayload("buy", str.tostring(close)), alert.freq_once_per_bar_close)
+
+if shortTrigger
+    alert(buildPayload("sell", str.tostring(close)), alert.freq_once_per_bar_close)

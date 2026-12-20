@@ -47,6 +47,14 @@ function readJsonBody(req: IncomingMessage): Promise<unknown> {
   });
 }
 
+function extractBodySecret(rawBody: unknown): string | undefined {
+  if (typeof rawBody !== "object" || rawBody === null || Array.isArray(rawBody)) {
+    return undefined;
+  }
+  const secret = (rawBody as Record<string, unknown>).secret;
+  return typeof secret === "string" ? secret : undefined;
+}
+
 export function createWebhookServer(config: WebhookServerConfig): Server {
   return createServer(async (req, res) => {
     const method = req.method ?? "GET";
@@ -83,6 +91,16 @@ export function createWebhookServer(config: WebhookServerConfig): Server {
         return;
       }
 
+      const headerSecret =
+        typeof req.headers["x-webhook-secret"] === "string"
+          ? req.headers["x-webhook-secret"]
+          : undefined;
+
+      if (!verifyWebhookSecret(config.webhookSecret, headerSecret ?? extractBodySecret(rawBody))) {
+        sendJson(res, 401, { ok: false, error: "Invalid webhook secret." });
+        return;
+      }
+
       let payload;
       try {
         payload = parseWebhookPayload(rawBody);
@@ -91,16 +109,6 @@ export function createWebhookServer(config: WebhookServerConfig): Server {
           ok: false,
           error: err instanceof Error ? err.message : "Invalid webhook payload.",
         });
-        return;
-      }
-
-      const headerSecret =
-        typeof req.headers["x-webhook-secret"] === "string"
-          ? req.headers["x-webhook-secret"]
-          : undefined;
-
-      if (!verifyWebhookSecret(config.webhookSecret, headerSecret ?? payload.secret)) {
-        sendJson(res, 401, { ok: false, error: "Invalid webhook secret." });
         return;
       }
 
