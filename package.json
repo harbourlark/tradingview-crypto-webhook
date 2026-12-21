@@ -19,7 +19,8 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "start": "node dist/index.js",
-    "smoke": "node examples/smoke-webhook.mjs"
+    "smoke": "node examples/smoke-webhook.mjs",
+    "prepublishOnly": "npm run typecheck && npm run build"
   },
   "keywords": [
     "tradingview",
@@ -37,7 +38,16 @@
     "htx",
     "typescript",
     "nodejs",
-    "trading-bot"
+    "trading-bot",
+    "hyperliquid-api",
+    "hyperliquid-sdk",
+    "hyperliquid-typescript-sdk",
+    "binance-api",
+    "binance-typescript-sdk",
+    "crypto-exchange-api",
+    "tradingview-webhook",
+    "tradingview-alerts",
+    "crypto-webhook"
   ],
   "engines": {
     "node": ">=20.0.0"
@@ -59,13 +69,17 @@
     "typescript": "^5.8.0"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CHANGELOG.md"
   ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/harbourlark/tradingview-crypto-webhook.git"
   },
-  "homepage": "https://github.com/harbourlark/tradingview-crypto-webhook#readme",
+  "homepage": "https://docs.siebly.com/",
   "bugs": {
     "url": "https://github.com/harbourlark/tradingview-crypto-webhook/issues"
   }

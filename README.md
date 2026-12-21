@@ -1,6 +1,7 @@
 # tradingview-crypto-webhook
 
 [![CI](https://github.com/harbourlark/tradingview-crypto-webhook/actions/workflows/ci.yml/badge.svg)](https://github.com/harbourlark/tradingview-crypto-webhook/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/tradingview-crypto-webhook.svg)](https://www.npmjs.com/package/tradingview-crypto-webhook)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](./LICENSE)
@@ -50,6 +51,14 @@ Every active Siebly SDK is wired in with its native exported TypeScript request 
 ## Quick start (dry run, no API keys needed)
 
 `DRY_RUN` defaults to `true`. In dry-run mode the server fetches a live top-of-book quote from the selected exchange, verifies `MAX_NOTIONAL_USD`, and returns the exact typed SDK order object without placing an order.
+
+Run directly from npm with `npx`:
+
+```bash
+WEBHOOK_SECRET="change-me-to-a-long-random-secret" npx -y tradingview-crypto-webhook
+```
+
+Or run from source:
 
 ```bash
 git clone https://github.com/harbourlark/tradingview-crypto-webhook.git
