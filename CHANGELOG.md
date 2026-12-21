@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-21)
+
+- Added `GET /metrics` endpoint reporting server uptime, request counters, guardrail rejections, deduplications, and accepted order counts per exchange.
+- Added alert deduplication (`AlertDeduplicator`, `DEDUPE_TTL_MS`, default 60000 ms) keyed by `alertId` or `clientOrderId`, returning HTTP `409 Conflict` on duplicate TradingView webhook retries.
+- Added optional `ALLOWED_EXCHANGES` and `ALLOWED_SYMBOLS` allowlist guardrails returning HTTP `403 Forbidden` for disallowed targets.
+- Added a full `node:test` unit and HTTP integration test suite (`npm test`) covering all 10 active Siebly exchanges, authentication, guardrails, deduplication, and metrics, and wired `npm test` into GitHub Actions CI.
+
 ## 0.1.1 (2026-12-20)
 
 - Fixed `src/index.ts` entry detection with `realpathSync` so programmatic imports (`import { createWebhookServer } from "tradingview-crypto-webhook"`) and symlinked CLI bins behave reliably.

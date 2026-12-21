@@ -70,6 +70,10 @@ export function parseWebhookPayload(raw: unknown): WebhookOrderRequest {
     typeof raw.clientOrderId === "string" && raw.clientOrderId.trim() !== ""
       ? raw.clientOrderId.trim().slice(0, 64)
       : undefined;
+  const alertId =
+    typeof raw.alertId === "string" && raw.alertId.trim() !== ""
+      ? raw.alertId.trim().slice(0, 128)
+      : undefined;
   const dryRun = typeof raw.dryRun === "boolean" ? raw.dryRun : undefined;
   const secret = typeof raw.secret === "string" ? raw.secret : undefined;
 
@@ -82,6 +86,7 @@ export function parseWebhookPayload(raw: unknown): WebhookOrderRequest {
     price,
     reduceOnly,
     clientOrderId,
+    alertId,
     dryRun,
     secret,
   };

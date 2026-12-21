@@ -1,6 +1,6 @@
 {
   "name": "tradingview-crypto-webhook",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Self-hosted TypeScript webhook server that routes TradingView alert JSON payloads to 10 major crypto exchanges (Hyperliquid, Binance, Bybit, OKX, Bitget, KuCoin, Gate.io, Coinbase, Kraken, HTX).",
   "type": "module",
   "license": "MIT",
@@ -20,7 +20,8 @@
     "typecheck": "tsc --noEmit",
     "start": "node dist/index.js",
     "smoke": "node examples/smoke-webhook.mjs",
-    "prepublishOnly": "npm run typecheck && npm run build"
+    "prepublishOnly": "npm run typecheck && npm run build && npm test",
+    "test": "node --test test/*.test.mjs"
   },
   "keywords": [
     "tradingview",

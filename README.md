@@ -94,6 +94,7 @@ curl -X POST http://127.0.0.1:8787/webhook \
 | Method & path | Auth required | Description |
 | --- | --- | --- |
 | `GET /health` | No | Returns `{ ok, dryRun, maxNotionalUsd, exchangesSupported, timestamp }`. |
+| `GET /metrics` | Server uptime, request counters, guardrail rejections, deduplications, and per-exchange accepted counts |
 | `GET /exchanges` | No | Lists all 10 exchange descriptors, SDK names, example symbols, and docs URLs. |
 | `POST /webhook` | Yes | Validates secret and alert payload, checks live quote and notional cap, and returns `ExecutionReport`. |
 
@@ -103,6 +104,8 @@ curl -X POST http://127.0.0.1:8787/webhook \
 | --- | --- |
 | `200` | Request succeeded (dry-run report returned or live order submitted). |
 | `400` | Empty/malformed JSON body, body larger than 32 KB, or schema validation failure. |
+| `403` | Exchange or symbol blocked by `ALLOWED_EXCHANGES` or `ALLOWED_SYMBOLS` |
+| `409` | Duplicate `alertId` or `clientOrderId` ignored within `DEDUPE_TTL_MS` |
 | `401` | Missing or invalid `X-Webhook-Secret` header and JSON `secret` field. |
 | `404` | Unknown route or method. |
 | `422` | Order rejected by `MAX_NOTIONAL_USD`, missing exchange credentials, or exchange API error. |
@@ -180,6 +183,9 @@ Copy [`.env.example`](./.env.example) and set only the credentials for the excha
 | `HOST` | `127.0.0.1` | Bind address (run behind an HTTPS reverse proxy in production). |
 | `PORT` | `8787` | HTTP listen port. |
 | `DRY_RUN` | `true` | Fetch live reference quote and return prepared payload without placing orders. |
+| `ALLOWED_EXCHANGES` | _(all 10)_ | Optional comma-separated allowlist of exchange IDs |
+| `ALLOWED_SYMBOLS` | _(any)_ | Optional comma-separated allowlist of symbols (case-insensitive) |
+| `DEDUPE_TTL_MS` | `60000` | Alert deduplication window in ms keyed by `alertId` or `clientOrderId` (`0` disables) |
 | `MAX_NOTIONAL_USD` | `500` | Reject non-reduceOnly orders whose estimated USD notional exceeds this cap (`0` disables). |
 | `HYPERLIQUID_TESTNET` | `false` | Route Hyperliquid requests to testnet when `true`. |
 | `BYBIT_TESTNET` | `false` | Route Bybit requests to testnet when `true`. |

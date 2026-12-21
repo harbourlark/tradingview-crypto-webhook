@@ -22,6 +22,7 @@ export interface WebhookOrderRequest {
   price?: string;
   reduceOnly?: boolean;
   clientOrderId?: string;
+  alertId?: string;
   dryRun?: boolean;
   secret?: string;
 }
@@ -58,4 +59,22 @@ export interface ExecutionReport {
   preparedOrder: Record<string, unknown>;
   exchangeResponse?: unknown;
   timestamp: string;
+}
+
+export interface WebhookMetricsSnapshot {
+  ok: true;
+  startedAt: string;
+  uptimeSeconds: number;
+  counters: {
+    received: number;
+    accepted: number;
+    dryRun: number;
+    live: number;
+    rejectedAuth: number;
+    rejectedValidation: number;
+    rejectedGuardrail: number;
+    deduplicated: number;
+    failedExecution: number;
+  };
+  byExchange: Record<string, number>;
 }

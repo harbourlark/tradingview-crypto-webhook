@@ -1,9 +1,27 @@
+import type { ExchangeId } from "./types.js";
+
+const VALID_EXCHANGES = new Set<ExchangeId>([
+  "hyperliquid",
+  "binance",
+  "bybit",
+  "okx",
+  "bitget",
+  "kucoin",
+  "gate",
+  "coinbase",
+  "kraken",
+  "htx",
+]);
+
 export interface WebhookServerConfig {
   host: string;
   port: number;
   webhookSecret: string;
   dryRun: boolean;
   maxNotionalUsd: number;
+  allowedExchanges?: ExchangeId[];
+  allowedSymbols?: string[];
+  dedupeTtlMs: number;
   hyperliquidPrivateKey?: string;
   hyperliquidAccountAddress?: string;
   hyperliquidTestnet: boolean;
@@ -48,6 +66,33 @@ function optEnv(env: NodeJS.ProcessEnv, key: string): string | undefined {
   return val ? val : undefined;
 }
 
+function parseCsvList(value: string | undefined): string[] | undefined {
+  if (!value || !value.trim()) return undefined;
+  const items = value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return items.length > 0 ? items : undefined;
+}
+
+function parseAllowedExchanges(value: string | undefined): ExchangeId[] | undefined {
+  const items = parseCsvList(value);
+  if (!items) return undefined;
+  const result: ExchangeId[] = [];
+  for (const item of items) {
+    const normalized = item.toLowerCase() as ExchangeId;
+    if (!VALID_EXCHANGES.has(normalized)) {
+      throw new Error(
+        `ALLOWED_EXCHANGES contains unsupported exchange "${item}". Expected one of: ${Array.from(VALID_EXCHANGES).join(", ")}.`,
+      );
+    }
+    if (!result.includes(normalized)) {
+      result.push(normalized);
+    }
+  }
+  return result;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): WebhookServerConfig {
   const webhookSecret = optEnv(env, "WEBHOOK_SECRET") ?? "";
   if (!webhookSecret) {
@@ -65,6 +110,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): WebhookServerC
     webhookSecret,
     dryRun: parseBool(env.DRY_RUN, true),
     maxNotionalUsd: parsePositiveNumber(env.MAX_NOTIONAL_USD, 500),
+    allowedExchanges: parseAllowedExchanges(env.ALLOWED_EXCHANGES),
+    allowedSymbols: parseCsvList(env.ALLOWED_SYMBOLS)?.map((s) => s.toUpperCase()),
+    dedupeTtlMs: parsePositiveNumber(env.DEDUPE_TTL_MS, 60000),
     hyperliquidPrivateKey: optEnv(env, "HYPERLIQUID_PRIVATE_KEY"),
     hyperliquidAccountAddress: optEnv(env, "HYPERLIQUID_ACCOUNT_ADDRESS"),
     hyperliquidTestnet: parseBool(env.HYPERLIQUID_TESTNET, true),

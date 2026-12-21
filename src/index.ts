@@ -7,9 +7,10 @@ import { createWebhookServer } from "./server.js";
 
 export { verifyWebhookSecret } from "./auth.js";
 export { loadConfig, type WebhookServerConfig } from "./config.js";
+export { AlertDeduplicator } from "./dedupe.js";
 export { EXCHANGE_DESCRIPTORS, executeWebhookOrder, fetchReferenceQuote } from "./exchanges.js";
 export { parseWebhookPayload } from "./schema.js";
-export { createWebhookServer } from "./server.js";
+export { createWebhookServer, type WebhookExecutor } from "./server.js";
 export type {
   ExchangeDescriptor,
   ExchangeId,
@@ -17,6 +18,7 @@ export type {
   LiveReferenceQuote,
   OrderSide,
   OrderType,
+  WebhookMetricsSnapshot,
   WebhookOrderRequest,
 } from "./types.js";
 
@@ -36,7 +38,7 @@ function main(): void {
   server.listen(config.port, config.host, () => {
     const mode = config.dryRun ? "DRY_RUN (no live orders)" : "LIVE";
     console.log(
-      `[tradingview-crypto-webhook] listening on http://${config.host}:${config.port} | mode=${mode} | maxNotionalUsd=${config.maxNotionalUsd}`,
+      `[tradingview-crypto-webhook] listening on http://${config.host}:${config.port} | mode=${mode} | maxNotionalUsd=${config.maxNotionalUsd} | dedupeTtlMs=${config.dedupeTtlMs}`,
     );
   });
 
